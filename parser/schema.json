@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/E174-nakamura/rattle-proof-viewer/parser/schema.json",
+  "title": "rattle-proof-viewer snapshot",
+  "description": "草案（v0）。docs/KICKOFF_PROMPT.md の最低限の項目だけを定義している。Phase 0 で実際のビルド出力を確認したあと見直す。",
+  "type": "object",
+  "required": ["timestamp", "commit", "command", "crates"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0"
+    },
+    "timestamp": {
+      "description": "ビルドを実行した時刻（ISO 8601）",
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit": {
+      "description": "ビルド対象のコミット ID",
+      "type": "string",
+      "minLength": 1
+    },
+    "command": {
+      "description": "実行したビルドコマンド（--unproved の有無もここで分かる）",
+      "type": "string",
+      "minLength": 1
+    },
+    "crates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/crate" }
+    }
+  },
+  "$defs": {
+    "crate": {
+      "type": "object",
+      "required": ["name", "functions"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "functions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/function" }
+        }
+      }
+    },
+    "function": {
+      "type": "object",
+      "required": ["crate", "name", "file", "line", "status", "goals"],
+      "additionalProperties": false,
+      "properties": {
+        "crate": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "file": { "type": "string" },
+        "line": {
+          "description": "出力から取れない場合は null（Phase 0 で要確認）",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "goals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/goal" }
+        }
+      }
+    },
+    "status": {
+      "description": "README の4状態",
+      "enum": ["proved", "open", "no-contract", "unproved-build"]
+    },
+    "goal": {
+      "type": "object",
+      "required": ["name", "known", "location"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "known": {
+          "description": "その地点で既知の事実（ビルド出力の該当部分をそのまま）",
+          "type": "string"
+        },
+        "location": {
+          "description": "ゴールの位置。出力形式が未確認のため、現時点では文字列で保持する",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
