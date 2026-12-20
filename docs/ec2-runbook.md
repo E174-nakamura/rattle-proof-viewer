@@ -22,8 +22,8 @@
 
 - [ ] SSH で入れることを確認する
 - [ ] Claude Code を入れてログインする
-- [ ] このリポジトリを clone できるように GitHub 認証を通す（private の場合）
-- [ ] `git clone https://github.com/E174-nakamura/rattle-proof-viewer.git`
+- [ ] clone する（public なので認証は不要。push するときだけ GitHub 認証を通す）
+  `git clone https://github.com/E174-nakamura/rattle-proof-viewer.git`
 
 ## 3. 事前準備（🤖）
 
