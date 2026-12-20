@@ -1,0 +1,2 @@
+# EC2 (Linux) で作業するため、改行は LF に統一する
+* text=auto eol=lf

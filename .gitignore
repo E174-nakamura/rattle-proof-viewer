@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# 作業用（上流をコピーして改変する場所など）
+work/
+*.log.tmp
+
+# 認証情報は絶対にコミットしない
+.env
+*.pem
+.aws/
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
