@@ -1,79 +1,87 @@
 # rattle-proof-viewer
 
-Rattle の検証状況を、関数単位で色分けして見せる Web ビューア。
+English | [日本語](README.ja.md)
 
-> Rattle: Anthropic が研究プレビューとして公開している、Rust 風の検証付き言語
+> The Japanese version (README.ja.md) is the source of truth. If the two disagree, follow the Japanese version.
+
+A web viewer that color-codes the verification status of Rattle code, function by function.
+
+> Rattle: a Rust-like verified language released by Anthropic as a research preview
 > https://github.com/anthropics/rattle
 
-## なにを作るか
+## What this project builds
 
-Rattle のビルドは、証明できていないゴール（proof obligation）や `?` で残した未完の証明をテキストで出力する。
-このプロジェクトでは、その出力をパースして構造化データ（JSON）にし、ブラウザで一覧・可視化する。
+A Rattle build prints, as text, the goals (proof obligations) it could not prove and any proofs left unfinished with `?`.
+This project parses that output into structured data (JSON) and lists and visualizes it in the browser.
 
-各関数を次の4状態で色分けする。
+Each function is shown in one of four states:
 
-| 状態 | 意味 | 色 |
+| State | Meaning | Color |
 |---|---|---|
-| `proved` | 契約があり、全ゴールが証明済み | 緑 |
-| `open` | ゴールが残っている、または `?` がある | 赤 |
-| `no-contract` | `requires` / `ensures` がない（メモリ安全性の証明のみ） | 灰 |
-| `unproved-build` | `--unproved` でビルドされ、何も保証がない | 黄 |
+| `proved` | Has a contract, and every goal is proved | Green |
+| `open` | Goals remain, or the proof contains `?` | Red |
+| `no-contract` | No `requires` / `ensures` (only memory safety is proved) | Gray |
+| `unproved-build` | Built with `--unproved`; nothing is guaranteed | Yellow |
 
-### デモで見せたいもの
+### What the demo should show
 
-- 1つのクレートについて「赤い関数が緑に変わっていく」様子（スナップショットの時系列比較）
-- 関数をクリックすると、残っているゴールとその時点で既知の事実（ビルド出力の該当部分）が見られる
+- For one crate, red functions turning green over time (comparing snapshots across time)
+- Clicking a function shows its remaining goals and the facts known at that point (the matching part of the build output)
 
-### 将来の拡張（このリポジトリのスコープ外）
+### Future extensions (out of scope for this repository)
 
-- AI × 検証ループの再生デモ（Claude が実装し、検証で落ち、直して通るまでをタイムライン表示）。
-  本ビューアのパーサーとスナップショット形式をそのまま流用する前提で設計する。
+- A replay demo of an AI × verification loop: a timeline of Claude writing an implementation, failing verification, fixing it and passing.
+  It is designed to reuse this viewer's parser and snapshot format as they are.
 
-## やらないこと
+## Non-goals
 
-- **ブラウザから任意のコードを受け取ってビルドする機能は作らない。**
-  Rattle の README は、信頼できないコードに使わないよう明記している。公開するのは、手元でビルドした結果の静的ファイルだけ。
-- Rattle 本体（コンパイラ・AnTT）への変更。上流はコントリビュートを受け付けていない。
-- LSP やエディタ拡張。
+- **No feature that accepts arbitrary code from the browser and builds it.**
+  Rattle's README states clearly that it must not be used on untrusted code. Only static files of builds run locally are published.
+- No changes to Rattle itself (the compiler or AnTT). Upstream does not accept contributions.
+- No LSP or editor extensions.
 
-## 構成（予定）
+## Layout (planned)
 
 ```
 .
-├── README.md
-├── CLAUDE.md                 # Claude Code 向けの作業ルール
+├── README.md                 # English version
+├── README.ja.md              # Japanese version (source of truth)
+├── CLAUDE.md                 # Working rules for Claude Code (Japanese)
 ├── docs/
-│   ├── KICKOFF_PROMPT.md     # Claude Code に最初に渡すプロンプト
-│   └── output-format.md      # Rattle のビルド出力の調査メモ（Phase 0 で作る）
-├── collector/                # ビルド実行とログ収集のスクリプト
-├── parser/                   # ビルドログ → JSON
-├── fixtures/                 # 実ビルドから採取したログのサンプル（テスト用）
-├── viewer/                   # 静的 Web ビューア（JSON を読むだけ）
-└── snapshots/                # 時点ごとの JSON
+│   ├── KICKOFF_PROMPT.md     # The first prompt given to Claude Code
+│   ├── ec2-runbook.md        # EC2 checklist up to the compiler bootstrap
+│   └── output-format.md      # Notes on Rattle's build output (written in Phase 0)
+├── collector/                # Scripts that run builds and collect logs
+├── parser/                   # Build log → JSON
+├── fixtures/                 # Log samples captured from real builds (for tests)
+├── viewer/                   # Static web viewer (only reads JSON)
+└── snapshots/                # JSON for each point in time
 ```
 
-## 実行環境
+The documents under `docs/` and `CLAUDE.md` are working notes and are written in Japanese only.
 
-Rattle は **x86-64 Linux（AVX2 必須）** でしか動かない。EC2 で作業する。
+## Environment
 
-上流の README に書かれている要件:
+Rattle runs **only on x86-64 Linux (AVX2 required)**. Work is done on EC2.
 
-| 作業 | 要件 |
+Requirements from the upstream README:
+
+| Task | Requirements |
 |---|---|
-| コンパイラのブートストラップ | 12コアで4〜6時間、メモリ 32 GiB、rustup、Bash 4.4+、coreutils 8.31+ |
-| 通常の利用 | メモリ 16 GiB、ディスク約 10 GB、gcc、Bazelisk（`bazel` として） |
-| テスト一式 | 12コアで45〜90分、メモリ 32 GiB、ディスク 100 GB、サンドボックス推奨 |
+| Bootstrapping the compiler | 4–6 hours on 12 cores, 32 GiB memory, rustup, Bash 4.4+, coreutils 8.31+ |
+| Normal use | 16 GiB memory, about 10 GB disk, gcc, Bazelisk (as `bazel`) |
+| Full test suite | 45–90 minutes on 12 cores, 32 GiB memory, 100 GB disk, sandbox recommended |
 
-運用方針:
+Operating policy:
 
-- ブートストラップは大きめのインスタンスで1回だけ行う。その後はインスタンスを停止するか、サイズを下げる。
-- ビルド済みの `rattle/build/rattle` は EBS スナップショットか AMI で保存して、再ブートストラップを避ける。
-- 公開するビューアは静的ファイルなので、ビルド用インスタンスとは分けてホストする（S3 + CloudFront など）。
+- Bootstrap only once, on a larger instance. Afterwards, stop the instance or downsize it.
+- Save the built `rattle/build/rattle` as an EBS snapshot or AMI to avoid bootstrapping again.
+- The published viewer is static files, so host it separately from the build instance (S3 + CloudFront, for example).
 
-## ステータス
+## Status
 
-設計段階。進め方は `docs/KICKOFF_PROMPT.md` を参照。
+Design stage. See `docs/KICKOFF_PROMPT.md` for how work proceeds.
 
-## ライセンス
+## License
 
-Rattle 本体は Apache License 2.0。Rattle のソースや出力を同梱する場合は、上流の LICENSE と NOTICE も同梱する。
+Rattle itself is licensed under the Apache License 2.0. If Rattle source or output is included, include the upstream LICENSE and NOTICE as well.
