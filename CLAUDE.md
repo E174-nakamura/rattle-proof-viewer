@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 このリポジトリは、Rattle の検証状況を可視化する Web ビューア（rattle-proof-viewer）。
-全体像は README.md を先に読むこと。
+全体像は README.ja.md（日本語版・正本）を先に読むこと。README.md はその英語版。README を変更するときは両方を更新する。
 
 ## 前提知識
 

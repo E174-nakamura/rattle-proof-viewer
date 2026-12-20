@@ -6,7 +6,7 @@
 
 ## プロンプト本文
 
-README.md と CLAUDE.md を読んでから作業を始めてください。
+README.ja.md と CLAUDE.md を読んでから作業を始めてください。
 
 このリポジトリでは、Rattle（https://github.com/anthropics/rattle）の検証状況を関数単位で色分けする Web ビューアを作ります。
 今回のセッションでは **Phase 0 と Phase 1 だけ** を進めます。各 Phase の終わりで止まり、結果を報告してください。
@@ -15,7 +15,7 @@ README.md と CLAUDE.md を読んでから作業を始めてください。
 
 1. 環境を確認して報告する。
    - `nproc`、`free -h`、`df -h`、AVX2 の有無（`grep -o avx2 /proc/cpuinfo | head -1`）
-   - CLAUDE.md と README.md に書いた要件を満たしているか
+   - CLAUDE.md と README.ja.md に書いた要件を満たしているか
 2. `~/src/rattle` の状態を確認する。
    - なければ clone する（読み取り専用として扱う）
    - `rattle/build/rattle` があるか確認する。**なければブートストラップの開始前に止まって、私に確認すること。**
